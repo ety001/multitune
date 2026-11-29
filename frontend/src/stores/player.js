@@ -108,7 +108,7 @@ export const usePlayerStore = defineStore('player', () => {
     }
   }
 
-  // 进入歌单时恢复播放：歌单记忆点决定起始曲目和位置，身份记忆点决定播放模式
+  // 进入歌单时恢复播放：歌单记忆点决定起始曲目、位置与播放模式（歌单无记忆时回退身份级模式）
   let resumeSeq = 0
   async function resumePlaylist(playlist, identity) {
     if (!playlist) return
@@ -132,7 +132,10 @@ export const usePlayerStore = defineStore('player', () => {
       const progress = results[0].value
       const state = results[1].status === 'fulfilled' ? results[1].value : null
 
-      if (state && state.mode && ['order', 'random', 'single-loop'].includes(state.mode)) {
+      // 播放模式按歌单记忆：歌单记忆优先，无记忆时回退身份级模式
+      if (progress && progress.mode && ['order', 'random', 'single-loop'].includes(progress.mode)) {
+        mode.value = progress.mode
+      } else if (state && state.mode && ['order', 'random', 'single-loop'].includes(state.mode)) {
         mode.value = state.mode
       }
 
@@ -167,6 +170,9 @@ export const usePlayerStore = defineStore('player', () => {
       await seekBeforePlay(startPosition, src)
       if (seq !== resumeSeq) return // 等待期间已被新的恢复取代
       currentTime.value = audio.currentTime || startPosition
+      // 同步模式到身份级默认（异步不阻塞续播；歌单记忆已随进入时判定定 mode，
+      // 此处保留的 mode 与后端最终一致）
+      savePlaybackState()
       await tryPlay()
     } finally {
       if (seq === resumeSeq) {

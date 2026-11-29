@@ -171,8 +171,10 @@
         return;
       }
 
-      // 播放模式来自身份记忆点
-      if (state && state.mode && (state.mode === 'order' || state.mode === 'random' || state.mode === 'single-loop')) {
+      // 播放模式按歌单记忆：歌单记忆优先，无记忆时回退身份级模式
+      if (progress && progress.mode && (progress.mode === 'order' || progress.mode === 'random' || progress.mode === 'single-loop')) {
+        this.mode = progress.mode;
+      } else if (state && state.mode && (state.mode === 'order' || state.mode === 'random' || state.mode === 'single-loop')) {
         this.mode = state.mode;
       }
 

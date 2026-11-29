@@ -62,6 +62,7 @@ type PlaylistState struct {
 	PlaylistID string `json:"playlist_id"`
 	SongID     string `json:"song_id,omitempty"`
 	Position   int    `json:"position"`
+	Mode       string `json:"mode,omitempty"` // 播放模式按歌单记忆（不传/留空表示未记忆，回退身份级默认）
 	UpdatedAt  int64  `json:"updated_at"`
 }
 

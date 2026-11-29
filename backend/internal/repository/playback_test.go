@@ -117,14 +117,41 @@ func TestPlaybackRepo_PlaylistState(t *testing.T) {
 	if got.Position != 125 {
 		t.Errorf("position = %d, want 125", got.Position)
 	}
+	if got.Mode != "order" {
+		t.Errorf("mode = %s, want order", got.Mode)
+	}
 
-	// 重复保存更新记忆点
-	if _, err := repo.SaveWithProgress(identity.ID, strPtr(playlist.ID), strPtr(song2.Song.ID), intPtr(60), strPtr("order")); err != nil {
+	// 重复保存更新记忆点（mode 显式传入 → 覆盖歌单记忆的模式）
+	if _, err := repo.SaveWithProgress(identity.ID, strPtr(playlist.ID), strPtr(song2.Song.ID), intPtr(60), strPtr("random")); err != nil {
 		t.Fatalf("SaveWithProgress failed: %v", err)
 	}
 	got, _ = repo.GetPlaylistState(playlist.ID)
 	if got.SongID != song2.Song.ID || got.Position != 60 {
 		t.Errorf("更新歌单记忆点失败: %+v", got)
+	}
+	if got.Mode != "random" {
+		t.Errorf("mode = %s, want random", got.Mode)
+	}
+
+	// mode 未传入（仅位置更新）→ 保留歌单记忆的模式
+	if _, err := repo.SaveWithProgress(identity.ID, strPtr(playlist.ID), strPtr(song2.Song.ID), intPtr(61), nil); err != nil {
+		t.Fatalf("SaveWithProgress failed: %v", err)
+	}
+	got, _ = repo.GetPlaylistState(playlist.ID)
+	if got.Mode != "random" {
+		t.Errorf("mode = %s, want random（未传入时保留）", got.Mode)
+	}
+	if got.Position != 61 {
+		t.Errorf("position = %d, want 61", got.Position)
+	}
+
+	// 显式传入新模式 → 覆盖歌单记忆
+	if _, err := repo.SaveWithProgress(identity.ID, strPtr(playlist.ID), strPtr(song2.Song.ID), intPtr(62), strPtr("single-loop")); err != nil {
+		t.Fatalf("SaveWithProgress failed: %v", err)
+	}
+	got, _ = repo.GetPlaylistState(playlist.ID)
+	if got.Mode != "single-loop" {
+		t.Errorf("mode = %s, want single-loop", got.Mode)
 	}
 
 	// playlistID 为空时不写歌单记忆点

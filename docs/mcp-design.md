@@ -142,7 +142,7 @@ func(r *http.Request) *mcp.Server {
 | R5 | `search_songs` | 按关键词搜索歌曲（title/artist/album），空 q 列出全部 | `q` 可选；`source` 可选；`limit`(默认20，最大200) 可选；`offset` 可选 | `GET /api/songs` / `GET /api/fs/search` |
 | R6 | `get_song` | 单曲详情（标题/艺术家/专辑/时长/路径） | `song_id` 必填 | `GET /api/songs/:id` |
 | R7 | `get_playback_state` | 某身份当前播放状态（歌单/歌曲/位置/模式） | `identity_id` 必填 | `GET /api/playback/:identityId` |
-| R8 | `get_playlist_progress` | 某歌单播放记忆点（上次播放到哪首、几秒） | `playlist_id` 必填 | `GET /api/playlists/:id/progress` |
+| R8 | `get_playlist_progress` | 某歌单播放记忆点（上次播放到哪首、几秒、模式） | `playlist_id` 必填 | `GET /api/playlists/:id/progress` |
 | R9 | `list_storage_sources` | 列出存储源（懒猫部署下为当前用户可访问目录） | 无 | `GET /api/fs/sources` |
 | R10 | `list_directory` | 列出目录内容 | `path` 可选（默认列出根目录/当前用户远程挂载目录） | `GET /api/fs/list` |
 | R11 | `get_scan_job` | 查询单个扫描任务的状态（pending→counting→scanning→done/error） | `job_id` 必填 | `GET /api/scan/jobs/:id` |

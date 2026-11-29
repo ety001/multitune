@@ -58,7 +58,7 @@ func registerPlaybackTools(s *mcpsdk.Server, c *toolContext) {
 			return nil, *state, nil
 		})
 
-	addTool(s, "get_playlist_progress", "查询某个歌单的播放记忆点（最后播放的歌曲及进度）",
+	addTool(s, "get_playlist_progress", "查询某个歌单的播放记忆点（最后播放的歌曲、进度与播放模式）",
 		&mcpsdk.ToolAnnotations{ReadOnlyHint: true},
 		func(ctx context.Context, req *mcpsdk.CallToolRequest, in getPlaylistProgressInput) (*mcpsdk.CallToolResult, model.PlaylistState, error) {
 			deps := c.deps()
