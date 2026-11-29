@@ -142,6 +142,21 @@ func TestMCP_SetDefaultIdentity(t *testing.T) {
 
 // --- 歌单工具 -----------------------------------------------------------
 
+func TestMCP_ListPlaylists_WindowThreshold(t *testing.T) {
+	_, _, r := setupMCP(t)
+	id := createIdentityViaTool(t, r, "阈值身份")
+	createPlaylistViaTool(t, r, id, "阈值歌单")
+
+	isError, sc, text := callTool(t, r, "list_playlists", map[string]any{"identity_id": id})
+	if isError {
+		t.Fatalf("list_playlists 失败: %s", text)
+	}
+	// window_threshold 应等于配置的 PlaylistWindowThreshold（默认 36，而 MaxPlaylistsPerIdentity 为 50）
+	if sc["window_threshold"] != float64(36) {
+		t.Errorf("window_threshold 应为 36, got %v", sc["window_threshold"])
+	}
+}
+
 func TestMCP_ListPlaylists_IdentityNotFound(t *testing.T) {
 	_, _, r := setupMCP(t)
 	isError, _, _ := callTool(t, r, "list_playlists", map[string]any{"identity_id": "nope"})

@@ -5,6 +5,8 @@ import (
 	"errors"
 	"strings"
 
+	"github.com/ety001/multitune/internal/config"
+
 	mcpsdk "github.com/modelcontextprotocol/go-sdk/mcp"
 
 	"github.com/ety001/multitune/internal/model"
@@ -94,10 +96,14 @@ func registerPlaylistTools(s *mcpsdk.Server, c *toolContext) {
 			if err != nil {
 				return nil, listPlaylistsOutput{}, errLog("查询歌单列表失败", err, "identity_id", in.IdentityID)
 			}
+			threshold := deps.Config.PlaylistWindowThreshold
+			if threshold <= 0 {
+				threshold = config.DefaultPlaylistWindowThreshold
+			}
 			return nil, listPlaylistsOutput{
 				Items:           playlists,
 				Total:           len(playlists),
-				WindowThreshold: deps.Config.MaxPlaylistsPerIdentity,
+				WindowThreshold: threshold,
 			}, nil
 		})
 

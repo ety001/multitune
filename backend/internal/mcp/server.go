@@ -7,6 +7,7 @@
 package mcp
 
 import (
+	"crypto/subtle"
 	"errors"
 	"fmt"
 	"log/slog"
@@ -55,7 +56,7 @@ func bearerMiddleware(key string, inner http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		auth := r.Header.Get("Authorization")
 		token, found := strings.CutPrefix(auth, "Bearer ")
-		if !found || token != key {
+		if !found || subtle.ConstantTimeCompare([]byte(token), []byte(key)) != 1 {
 			w.Header().Set("WWW-Authenticate", "Bearer")
 			w.Header().Set("Content-Type", "application/json")
 			w.WriteHeader(http.StatusUnauthorized)
