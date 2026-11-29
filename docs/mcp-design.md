@@ -230,6 +230,13 @@ list_playlists(pid) → get_playlist(pid) → create_scan_job(paths, pid) → ge
 - 未登录请求网关清空 `X-HC-User-ID` → fs/目录/任务工具返回「无法识别当前用户，拒绝访问文件系统」，不泄露文件路径；
 - 身份/歌单/歌曲等维护类工具为共享数据（单租户运行），公开访问无权限差异。
 
+### 7.1.2 MCP provider 注册（官方 Skill/MCP 规范）
+
+- 本应用通过 `lzc-build.yml` 的 `resource_exports` 声明 MCP provider（`resources/mcp-providers/multitune/mcp.yml`，`endpoint: /mcp`）与 Skill（`resources/skills/multitune/SKILL.md`）；
+- AI agent（如小龙猫）通过系统内置 `lazycat-local-resource` skill 发现本应用的 MCP provider，按 `.lzcx` 应用间访问规则连接 `http://app.<pkg-id>.lzcx/mcp`（`app.ink.akawa.ety001.multitune.lzcx`）。此内部入口由网关注入身份（`X-HC-User-ID`），fs/目录/任务工具直接可用；
+- `public_path: [/mcp]` 只保证外部域名直连不被登录拦截（避免 302 跳登录页），**不注入身份**——外部直连未登录时 fs/目录/任务工具仍会返回「无法识别当前用户」；
+- 外部直连请求由网关鉴权失败时，同样清空 `X-HC-User-ID`；同源调用内部入口才会带身份。
+
 ### 7.2 可选 Bearer Token（`MCP_API_KEY`）
 
 - 环境变量 `MCP_API_KEY`，**默认空 = 不启用认证**（与当前无鉴权行为一致，仅懒猫内网内的 AI agent 可访问）；
