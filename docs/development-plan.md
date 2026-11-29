@@ -4,7 +4,7 @@
 
 ---
 
-## 零、当前进行中：播放顺序按歌单记忆（`feat/playlist-mode-memory`）
+## 零、当前进行中：播放顺序按歌单记忆（`feat/playlist-mode-memory`，PR #35）
 
 > 目标：把播放模式（order/random/single-loop）从身份级全局统一改为歌单级记忆（沿用歌单记忆点的持久化方式）。
 
@@ -20,6 +20,7 @@
 - [x] 前端 resumePlaylist：歌单记忆模式优先、无记忆时回退身份级模式；续播时保存模式同步身份级默认
 - [x] MCP get_playlist_progress 描述更新
 - [x] 单测：仓库层歌单记忆 mode 显式/未传入保留/覆盖（全绿 + race）
+- [x] PR #35 已创建（待审核合并）
 
 ---
 
