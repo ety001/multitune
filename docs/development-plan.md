@@ -24,8 +24,8 @@
 - [x] router：`/mcp` 挂载（`gin.WrapH`）+ `/mcp` 专用 Bearer 中间件
 - [x] 单元测试：工具 handler 成功/错误路径（临时 DB）
 - [x] HTTP 冒烟测试：`initialize` → `tools/list` → `tools/call` + API key 401/200
-- [ ] README「MCP 集成」小节（含 `Version` 注入方式）
-- [ ] `go vet` / `gofmt` / `go test -race -count=1 ./...` 全通过
+- [x] README「MCP 集成」小节（含 `Version` 注入方式）
+- [x] `go vet` / `gofmt` / `go test -race -count=1 ./...` 全通过（2026-11-29：全绿）
 
 ---
 
