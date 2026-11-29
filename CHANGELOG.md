@@ -2,6 +2,15 @@
 
 本文件记录多音盒 MultiTune 的版本变更。各版本详情见 [GitHub Releases](https://github.com/ety001/multitune/releases)。
 
+## v0.0.11（2026-11-29）
+
+MCP 集成与按歌单记忆播放模式。
+
+- **MCP 集成**（#34）：服务端通过单收 `/mcp` 端点（Streamable HTTP，`Stateless` + `JSONResponse`）暴露 [Model Context Protocol](https://modelcontextprotocol.io) 能力，让 AI agent 直接操作身份/歌单/歌曲/播放状态/存储目录/异步扫描任务。24 个工具（12 读 + 12 写）。懒猫网关 `public_path` 开放 `/mcp`（其余路径仍需登录）；未登录请求下 fs/目录/任务工具返回错误不泄露路径。认证可选（`MCP_API_KEY` Bearer，常量时间比较）；版本号经 Dockerfile `ARG VERSION` 注入为 `serverInfo.version`。MCP provider 按官方 Skill/MCP 规范注册（`resources/mcp-providers/` + `resources/skills/`，`lzc-build.yml` 声明 `resource_exports`），AI agent 经 `.lzcx` 内部入口发现并连接，网关注入身份。
+- **播放模式按歌单记忆**（#35）：播放模式（顺序/随机/单曲循环）从身份级记忆改为按歌单记忆（迁移 007：`playlist_states.mode`）。续播时歌单记忆优先、身份级作为兜底；显式传入 mode 时覆盖歌单记忆，未传入保留；新插入的歌单继承身份级默认。完整版与车机版续播后同步身份级默认，保证回退链路一致。
+- **弹层背景统一**（#35）：编辑/删除身份、新建/删除/编辑歌单的弹层背景从浅色 `.card` 改为实心 `#0f172a`（+ 1px 边框 + 16px 圆角），与创建身份弹层一致。
+- **文档同步**（#35）：开发计划同步状态；`docs/mcp-design.md` 补充 MCP provider 注册约定（`.lzcx` 内部入口 + `public_path` 语义）。
+
 ## v0.0.10（2026-10-24）
 
 车机版「添加到主屏幕」图标与 PWA 元信息补全。

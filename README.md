@@ -16,7 +16,8 @@
   - 完整版：Vue 3，面向新版浏览器/PC 管理场景。
   - 车机版：jQuery + ES5，兼容 Chrome/WebView ≤ 74（如比亚迪车机）。
 - **极简播放器**：播放/暂停、上下曲、进度条、播放列表、顺序/随机/单曲循环。
-- **播放记忆**：记住每个身份最后播放的歌单、歌曲与进度。
+- **MCP 集成**：AI agent 经单收 `/mcp` 端点直接操作身份/歌单/歌曲/播放状态/存储目录/异步扫描任务。
+- **播放记忆**：记住每个身份最后播放的歌单、歌曲与进度；播放模式（顺序/随机/单曲循环）按歌单记忆——每个歌单独立记住上次的模式，续播时歌单记忆优先、身份级作为兜底。
 
 ## 技术栈
 
@@ -114,8 +115,8 @@ multitune/
   - `MCP_ENABLED`：是否挂载 `/mcp`（默认 `true`，设为 `false` 返回 404）。
   - `MCP_API_KEY`：可选 Bearer token（默认空=不启用认证）。设置后，请求必须携带 `Authorization: Bearer <MCP_API_KEY>`。
 - **版本号**：`internal/mcp.Version` 变量，默认值 `dev`。发布构建通过容器构建参数注入：
-  `docker build --build-arg VERSION=0.0.10 -t ... .`
-  （Dockerfile 将其转为 `-ldflags "-X ...Version=${VERSION}"`；等价本地方式：`go build -ldflags "-X github.com/ety001/multitune/internal/mcp.Version=0.0.10" ./cmd/server`）
+  `docker build --build-arg VERSION=v0.0.11 -t ... .`
+  （Dockerfile 将其转为 `-ldflags "-X ...Version=${VERSION}"`；等价本地方式：`go build -ldflags "-X github.com/ety001/multitune/internal/mcp.Version=v0.0.11" ./cmd/server`）
   注入的版本会作为 `serverInfo.version` 暴露给 MCP 客户端；未注入时保持 `dev`。版本号由发布流程决定，不在代码中臆造。
 - **错误语义**：业务错误返回 `isError: true` + 中文消息；内部错误（DB/文件系统异常）记 `slog.Error` 后返回「内部错误」。未授权路径（懒猫环境越权）返回「无权限访问该路径」。
 - **用户上下文**：懒猫部署下复用 `X-HC-User-ID`（ingress 注入；已登录请求由 gateway 透传，未登录请求会被 ingress 清空 header），开发机可用 `LAZYCAT_USERNAME` 兜底；fs/目录/任务工具按该用户做路径白名单校验。
