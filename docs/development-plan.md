@@ -4,6 +4,31 @@
 
 ---
 
+## 零、进行中：v0.0.11 MCP 集成
+
+> 设计依据：`docs/mcp-design.md`（架构、工具集、错误语义、安全与测试计划）。
+
+**持久化规则（无论会话上下文如何压缩都不得丢失）**：
+- 每次开始新工作前，先读本文件的 todo 列表，再规划开工；
+- 每个功能点开发完成后 → commit & push 到当前 PR（一个 PR，内部多提交）；
+- 每个功能点开发完成后 → 回来同步更新本文件的 todo 列表（打勾并核对）；
+- 提交粒度以功能点为单位，不做大杂烩提交。
+
+**当前 PR**：`feat/mcp-http` → `master`（v0.0.11）
+
+### v0.0.11 待办
+
+- [ ] 设计与计划入库（`docs/mcp-design.md` + 本文件规则/todo）
+- [ ] `internal/mcp` 包：`Version` 变量、server 构造、24 个工具注册（泛型 AddTool + `jsonschema`）
+- [ ] config：`MCP_ENABLED` / `MCP_API_KEY`
+- [ ] router：`/mcp` 挂载（`gin.WrapH`）+ `/mcp` 专用 Bearer 中间件
+- [ ] 单元测试：工具 handler 成功/错误路径（临时 DB）
+- [ ] HTTP 冒烟测试：`initialize` → `tools/list` → `tools/call` + API key 401/200
+- [ ] README「MCP 集成」小节（含 `Version` 注入方式）
+- [ ] `go vet` / `gofmt` / `go test -race -count=1 ./...` 全通过
+
+---
+
 ## 一、当前已完成（Merged）
 
 ### 后端
