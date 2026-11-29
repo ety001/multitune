@@ -30,6 +30,8 @@ type Config struct {
 	LazyCatUsername         string
 	LazyCatDocumentRoot     string
 	LazyCatMediaRoot        string
+	MCPEnabled              bool
+	MCPAPIKey               string
 }
 
 // Load 从环境变量加载配置
@@ -52,6 +54,8 @@ func Load() *Config {
 		LazyCatUsername:         getEnv("LAZYCAT_USERNAME", ""),
 		LazyCatDocumentRoot:     getEnv("LAZYCAT_DOCUMENT_ROOT", "/lzcapp/document"),
 		LazyCatMediaRoot:        getEnv("LAZYCAT_MEDIA_ROOT", "/lzcapp/media"),
+		MCPEnabled:              getEnvBool("MCP_ENABLED", true),
+		MCPAPIKey:               getEnv("MCP_API_KEY", ""),
 	}
 
 	if _, err := strconv.Atoi(cfg.Port); err != nil {

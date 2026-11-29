@@ -29,8 +29,12 @@ COPY backend/go.mod backend/go.sum ./
 RUN go mod download
 
 COPY backend ./
+
+# 版本号：发布构建时通过 --build-arg VERSION=<tag> 注入（默认 dev），
+# 注入值同时作为 MCP serverInfo.version 上报给 MCP 客户端
+ARG VERSION=dev
 RUN CGO_ENABLED=0 go build \
-    -ldflags="-s -w" \
+    -ldflags="-s -w -X github.com/ety001/multitune/internal/mcp.Version=${VERSION}" \
     -o /multitune-server ./cmd/server/main.go
 
 # Stage 3: 运行时镜像

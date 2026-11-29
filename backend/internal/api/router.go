@@ -69,6 +69,11 @@ func (h *Handler) SetupRouter() *gin.Engine {
 		api.GET("/playlists/:id/progress", h.GetPlaylistProgress)
 	}
 
+	// MCP 端点（/mcp，Streamable HTTP）。须放在 NoRoute 之前，否则被 404 兜底拦截。
+	if h.mcpHandler != nil {
+		r.Any("/mcp", gin.WrapH(h.mcpHandler))
+	}
+
 	// 静态文件服务（避免根路径通配与 /api 冲突，分别挂载子目录）
 	staticPath := h.cfg.StaticPath
 	if info, err := os.Stat(staticPath); err == nil && info.IsDir() {

@@ -9,6 +9,11 @@
 - 静态编译：CGO_ENABLED=0（使用 modernc.org/sqlite，CGO-free）。
 - 提交前必须通过：`go vet ./...` + `gofmt -l .`（无输出）+ `go test -race ./...`。
 - **版本号由用户决定**：agent 不得自行升级或猜测版本号（含 `package.yml` 的 `version`、git tag、GitHub Release）。发布流程中需要版本号时，先向用户询问确认；仅当用户明确给出版本号后才可写入与发布。GitHub Release 标题使用 tag 同名格式（如 `v0.0.5`），不用「MultiTune 0.0.5」之类的展示名。
+- **`package.yml` 的 `version` 字段仅在实机部署测试时修改**：git tag / CHANGELOG / GitHub Release 更新不自动同步 `package.yml`；仅当用户完成实机部署测试时，才由用户给出版本号后写入 `package.yml`。
+
+## MCP 接口
+
+`/mcp`（Streamable HTTP）的实现与约定见 `backend/internal/mcp/AGENTS.md`；设计依据见 `docs/mcp-design.md`。
 
 ## 后端编码规范（审计强制要求）
 
@@ -366,14 +371,14 @@ if count != len(ids) {
 
 - `/home/ety001/workspace/lzc-appdb/multitune` — 懒猫微服（Lazycat / LZC）应用商店**打包与发布目录**（独立 git 仓库，非本工作区子目录）。包含：
     - `lzc-manifest.yml` — 应用清单：子域名 `multitune`、路由 `/=http://multitune:8080`、容器镜像 tag（`registry.lazycat.cloud/ety001/ety001/multitune:<tag>`）、挂载 `/lzcapp/var/data:/app/data`、环境变量（`LAZYCAT_DEPLOY=true` 等）。
-    - `package.yml` — 应用包元信息：包名 `ink.akawa.ety001.multitune`、版本（当前 `0.0.1`）、名称、权限（`media.read`、`document.read`）、locale。
+    - `package.yml` — 应用包元信息：包名 `ink.akawa.ety001.multitune`、版本（当前 `0.0.9`）、名称、权限（`media.read`、`document.read`）、locale。
     - `lzc-build.yml` — LZC 构建配置，图标指定为 `./multitune.png`，产物输出到 `./`。
     - 构建产物 `*.lpk`（已被该目录 `.gitignore` 忽略）。
 
 ### Dependencies between directories
 
 - **镜像 tag 同步（强）**：本工作区构建并推送容器镜像后 → 必须更新打包目录 `lzc-manifest.yml` 中 `services.multitune.image` 的 tag，否则应用商店发布的仍是旧镜像。
-- **版本号同步（强）**：本工作区发布新语义版本时 → 同步更新打包目录 `package.yml` 的 `version` 字段，两者版本号应保持一致。版本号本身由用户决定（见「通用规则」），agent 不得自行升级。
+- **版本号同步（强）**：**仅在实机部署测试时** → 同步更新打包目录 `package.yml` 的 `version` 字段，与 git tag 应保持一致。git tag/CHANGELOG 不自动触发；版本号本身由用户决定（见「通用规则」），agent 不得自行升级。
 - **打包目录不包含应用源码**：其镜像依赖本工作区 `Dockerfile` 的构建产物；修改打包目录的清单/元信息不影响应用运行逻辑，仅影响商店发布与运行时配置（端口、挂载、环境变量）。
 - **图标为独立资源（弱）**：打包目录的商店图标 `multitune.png` 与本工作区的 `web/logo.png`（应用内 UI）是**两份独立维护的资源**，文件名不同、用途不同。变更其一不强制同步另一者；若希望统一，需显式手动同步。
 - **路径再校验**：注册的路径是文本记录，在进行跨目录的破坏性操作前，应先确认路径仍然存在。
