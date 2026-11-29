@@ -13,6 +13,7 @@ import (
 	"github.com/ety001/multitune/internal/api"
 	"github.com/ety001/multitune/internal/config"
 	"github.com/ety001/multitune/internal/db"
+	"github.com/ety001/multitune/internal/mcp"
 )
 
 func main() {
@@ -31,6 +32,9 @@ func main() {
 	}
 
 	handler := api.NewHandler(cfg, database)
+	if cfg.MCPEnabled {
+		handler.SetMCPHandler(mcp.NewHandler(cfg, handler))
+	}
 	r := handler.SetupRouter()
 
 	addr := fmt.Sprintf(":%s", cfg.Port)
