@@ -18,7 +18,7 @@
 
 ### v0.0.11 待办
 
-- [ ] 设计与计划入库（`docs/mcp-design.md` + 本文件规则/todo）
+- [x] 设计与计划入库（`docs/mcp-design.md` + 本文件规则/todo）
 - [ ] `internal/mcp` 包：`Version` 变量、server 构造、24 个工具注册（泛型 AddTool + `jsonschema`）
 - [ ] config：`MCP_ENABLED` / `MCP_API_KEY`
 - [ ] router：`/mcp` 挂载（`gin.WrapH`）+ `/mcp` 专用 Bearer 中间件
