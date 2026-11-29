@@ -3,6 +3,7 @@ package mcp
 import (
 	"context"
 	"errors"
+	"strings"
 
 	mcpsdk "github.com/modelcontextprotocol/go-sdk/mcp"
 
@@ -81,8 +82,12 @@ func registerPlaylistTools(s *mcpsdk.Server, c *toolContext) {
 				return nil, listPlaylistsOutput{}, errors.New("身份不存在")
 			}
 			var playlists []model.Playlist
-			if in.Q != nil && *in.Q != "" {
-				playlists, err = deps.Playlists.SearchByIdentity(in.IdentityID, *in.Q)
+			keyword := ""
+			if in.Q != nil {
+				keyword = strings.TrimSpace(*in.Q)
+			}
+			if keyword != "" {
+				playlists, err = deps.Playlists.SearchByIdentity(in.IdentityID, keyword)
 			} else {
 				playlists, err = deps.Playlists.ListByIdentity(in.IdentityID)
 			}

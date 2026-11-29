@@ -139,12 +139,12 @@ func(r *http.Request) *mcp.Server {
 | R2 | `get_identity` | 身份详情，附该身份的歌单摘要（id/name/song_count） | `identity_id` 必填 | `GET /api/identities/:id` |
 | R3 | `list_playlists` | 列出某身份下的歌单（可关键词过滤） | `identity_id` 必填；`q` 可选 | `GET /api/identities/:id/playlists` |
 | R4 | `get_playlist` | 歌单详情：songs（分页）+ 全量 song_ids + 总数 | `playlist_id` 必填；`limit`/`offset` 可选 | `GET /api/playlists/:id` |
-| R5 | `search_songs` | 按关键词搜索歌曲（title/artist/album/path），空 q 列出全部 | `q` 可选；`source` 可选；`limit`(默认20，最大200) 可选；`offset` 可选 | `GET /api/songs` / `GET /api/fs/search` |
+| R5 | `search_songs` | 按关键词搜索歌曲（title/artist/album），空 q 列出全部 | `q` 可选；`source` 可选；`limit`(默认20，最大200) 可选；`offset` 可选 | `GET /api/songs` / `GET /api/fs/search` |
 | R6 | `get_song` | 单曲详情（标题/艺术家/专辑/时长/路径） | `song_id` 必填 | `GET /api/songs/:id` |
 | R7 | `get_playback_state` | 某身份当前播放状态（歌单/歌曲/位置/模式） | `identity_id` 必填 | `GET /api/playback/:identityId` |
 | R8 | `get_playlist_progress` | 某歌单播放记忆点（上次播放到哪首、几秒） | `playlist_id` 必填 | `GET /api/playlists/:id/progress` |
 | R9 | `list_storage_sources` | 列出存储源（懒猫部署下为当前用户可访问目录） | 无 | `GET /api/fs/sources` |
-| R10 | `list_directory` | 列出目录内容 | `path` 必填 | `GET /api/fs/list` |
+| R10 | `list_directory` | 列出目录内容 | `path` 可选（默认列出根目录/当前用户远程挂载目录） | `GET /api/fs/list` |
 | R11 | `get_scan_job` | 查询单个扫描任务的状态（pending→counting→scanning→done/error） | `job_id` 必填 | `GET /api/scan/jobs/:id` |
 | R12 | `list_scan_jobs` | 列出最近扫描任务（按创建时间倒序） | `limit` 可选（默认20） | `GET /api/scan/jobs` |
 
@@ -211,7 +211,7 @@ list_playlists(pid) → get_playlist(pid) → create_scan_job(paths, pid) → ge
 ### 6.3 幂等特性
 
 - `save_playback_state`：部分字段合并 upsert（与 REST 相同原子 CASE WHEN 语义）；
-- `add_songs_to_playlist`：重复添加同一歌曲是「已存在」错误（与 REST 对齐，见 `AddSongsToPlaylist`）；
+- `add_songs_to_playlist`：重复添加同一歌曲时跳过（`added` 小于请求数），与 REST `AddSongsToPlaylist` 行为一致；
 - `create_scan_job`：后台任务，按路径 upsert（重复扫描幂等），并发扫描互斥（内部锁）；并发建任务时执行中的任务返回 `status=error` + 「扫描任务正在进行中」，界面可观测于 `get_scan_job`。
 
 ---
@@ -264,7 +264,7 @@ list_playlists(pid) → get_playlist(pid) → create_scan_job(paths, pid) → ge
 2. `api.Handler` 增加 `mcpServer` 字段（惰性构建），`router.go` 挂载 `/mcp`；
 3. `config.go` 增加 `MCP_ENABLED` / `MCP_API_KEY`；
 4. Bearer 认证中间件（仅 `/mcp` 命中）；
-5. 阶段 1 实现时由用户确认是否顺手在 Dockerfile 的 `ldflags` 里加 `-X ...Version=<当前tag>` 注入；
+5. 阶段 1 实现时由用户确认是否顺手在 Dockerfile 的 `ldflags` 里加 `-X ...Version=<当前tag>` 注入（已确认：Dockerfile 增加 `ARG VERSION=dev`，构建时 `--build-arg VERSION=<tag>` 注入，默认 dev）；
 6. README 增加「MCP 集成」小节（含版本注入方式）；
 7. 单元测试（工具 handler 成功/错误路径 + `/mcp` HTTP 冒烟测试）；
 8. `go vet` + `gofmt` + `go test -race ./...` 通过。

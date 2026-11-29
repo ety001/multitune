@@ -57,6 +57,7 @@ func bearerMiddleware(key string, inner http.Handler) http.Handler {
 		token, found := strings.CutPrefix(auth, "Bearer ")
 		if !found || token != key {
 			w.Header().Set("WWW-Authenticate", "Bearer")
+			w.Header().Set("Content-Type", "application/json")
 			w.WriteHeader(http.StatusUnauthorized)
 			fmt.Fprintln(w, `{"code":401,"message":"无效的认证凭证"}`)
 			return

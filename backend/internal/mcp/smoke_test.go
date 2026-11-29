@@ -51,6 +51,12 @@ func setupMCP(t *testing.T) (*api.Handler, *config.Config, *gin.Engine) {
 // rpc 发起单次 JSON-RPC 请求
 func rpc(t *testing.T, r *gin.Engine, method string, params any, key string) (int, map[string]any) {
 	t.Helper()
+	return rpcHeaders(t, r, method, params, key, nil)
+}
+
+// rpcHeaders 发起单次 JSON-RPC 请求并附加自定义头（如 X-HC-User-ID）
+func rpcHeaders(t *testing.T, r *gin.Engine, method string, params any, key string, headers map[string]string) (int, map[string]any) {
+	t.Helper()
 	body, _ := json.Marshal(map[string]any{
 		"jsonrpc": "2.0",
 		"id":      1,
@@ -62,6 +68,9 @@ func rpc(t *testing.T, r *gin.Engine, method string, params any, key string) (in
 	req.Header.Set("Accept", "application/json, text/event-stream")
 	if key != "" {
 		req.Header.Set("Authorization", "Bearer "+key)
+	}
+	for k, v := range headers {
+		req.Header.Set(k, v)
 	}
 	w := httptest.NewRecorder()
 	r.ServeHTTP(w, req)
@@ -75,10 +84,16 @@ func rpc(t *testing.T, r *gin.Engine, method string, params any, key string) (in
 // callTool 调用工具并返回 (isError, structuredContent, textContent)
 func callTool(t *testing.T, r *gin.Engine, name string, args map[string]any) (bool, map[string]any, string) {
 	t.Helper()
-	code, resp := rpc(t, r, "tools/call", map[string]any{
+	return callToolHeaders(t, r, name, args, nil)
+}
+
+// callToolHeaders 带额外头部调用工具
+func callToolHeaders(t *testing.T, r *gin.Engine, name string, args map[string]any, headers map[string]string) (bool, map[string]any, string) {
+	t.Helper()
+	code, resp := rpcHeaders(t, r, "tools/call", map[string]any{
 		"name":      name,
 		"arguments": args,
-	}, "")
+	}, "", headers)
 	if code != 200 {
 		t.Fatalf("tools/call %s 返回 HTTP %d: %v", name, code, resp)
 	}

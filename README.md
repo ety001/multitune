@@ -113,8 +113,9 @@ multitune/
 - **配置**：
   - `MCP_ENABLED`：是否挂载 `/mcp`（默认 `true`，设为 `false` 返回 404）。
   - `MCP_API_KEY`：可选 Bearer token（默认空=不启用认证）。设置后，请求必须携带 `Authorization: Bearer <MCP_API_KEY>`。
-- **版本号**：`internal/mcp.Version` 变量，默认值 `dev`。发布构建在 `-ldflags` 注入，例如：
-  `go build -ldflags "-X github.com/ety001/multitune/internal/mcp.Version=0.0.10" ./cmd/server`
+- **版本号**：`internal/mcp.Version` 变量，默认值 `dev`。发布构建通过容器构建参数注入：
+  `docker build --build-arg VERSION=0.0.10 -t ... .`
+  （Dockerfile 将其转为 `-ldflags "-X ...Version=${VERSION}"`；等价本地方式：`go build -ldflags "-X github.com/ety001/multitune/internal/mcp.Version=0.0.10" ./cmd/server`）
   注入的版本会作为 `serverInfo.version` 暴露给 MCP 客户端；未注入时保持 `dev`。版本号由发布流程决定，不在代码中臆造。
 - **错误语义**：业务错误返回 `isError: true` + 中文消息；内部错误（DB/文件系统异常）记 `slog.Error` 后返回「内部错误」。未授权路径（懒猫环境越权）返回「无权限访问该路径」。
 - **用户上下文**：懒猫部署下复用 `X-HC-User-ID`（ingress 注入），开发机可用 `LAZYCAT_USERNAME` 兜底；fs/目录/任务工具按该用户做路径白名单校验。

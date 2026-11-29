@@ -40,6 +40,9 @@ func registerSongTools(s *mcpsdk.Server, c *toolContext) {
 			if in.Offset != nil {
 				offset = *in.Offset
 			}
+			if offset < 0 {
+				offset = 0
+			}
 			var query, source string
 			if in.Q != nil {
 				query = *in.Q

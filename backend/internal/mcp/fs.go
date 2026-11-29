@@ -27,7 +27,10 @@ func registerFSTools(s *mcpsdk.Server, c *toolContext) {
 		func(ctx context.Context, req *mcpsdk.CallToolRequest, in listStorageSourcesInput) (*mcpsdk.CallToolResult, listStorageSourcesOutput, error) {
 			sources, err := c.h.FSStorageSources(c.username)
 			if err != nil {
-				return nil, listStorageSourcesOutput{}, err
+				if errors.Is(err, fsutil.ErrInvalidUsername) {
+					return nil, listStorageSourcesOutput{}, errors.New("无法识别当前用户，拒绝访问文件系统")
+				}
+				return nil, listStorageSourcesOutput{}, errLog("列出存储源失败", err)
 			}
 			return nil, listStorageSourcesOutput{Items: sources, Total: len(sources)}, nil
 		})
