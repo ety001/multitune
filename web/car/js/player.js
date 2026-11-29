@@ -195,6 +195,9 @@
       this.renderSongList();
       this.consecutiveErrors = 0;
       this.playSong(startIndex, false, startPosition);
+      // 续播后同步歌单记忆的模式与位置到身份级默认（与完整版策略一致：
+      // 保证无记忆歌单回退身份级模式时拿到当前歌单的模式）
+      this.saveState(true, startPosition);
 
       // 自动保存播放状态（每 10 秒）
       this.saveTimer = setInterval(function() {
@@ -1326,14 +1329,20 @@
     },
 
     // includeMode 为 true 时附带播放模式（模式切换、页面离开等关键节点）；
-    // 周期上报只发 3 个字段以压缩体积
-    saveState: function(includeMode) {
+    // 周期上报只发 3 个字段以压缩体积；
+    // explicitPosition 显式指定位置（首屏续播时用记忆点位置）；缺省则从 audio 取
+    saveState: function(includeMode, explicitPosition) {
       var audio = $(this.options.audioEl)[0];
       if (!this.songIds.length || this.currentIndex >= this.songIds.length) {
         return;
       }
 
-      var position = Math.floor(audio.currentTime || 0);
+      var position;
+      if (typeof explicitPosition === 'number' && isFinite(explicitPosition) && explicitPosition >= 0) {
+        position = Math.floor(explicitPosition);
+      } else {
+        position = Math.floor(audio.currentTime || 0);
+      }
       var songId = this.songIds[this.currentIndex];
 
       var data = {
