@@ -27,6 +27,17 @@
 - [x] README「MCP 集成」小节（含 `Version` 注入方式）
 - [x] `go vet` / `gofmt` / `go test -race -count=1 ./...` 全通过（2026-11-29：全绿）
 
+### v0.0.11 审计修复（PR #34 自审，2026-11-29）
+
+- [x] `search_songs`：offset 归一化（REST 对齐，offset<0→0）
+- [x] `list_playlists`：`q` 先 `TrimSpace`（与 REST 一致；仅空白视为未过滤）
+- [x] `list_storage_sources`：`ErrInvalidUsername` 返回与 REST 一致的「无法识别当前用户，拒绝访问文件系统」
+- [x] Bearer 401 响应带 `Content-Type: application/json`
+- [x] Dockerfile：`ARG VERSION=dev` + `-X ...Version=${VERSION}` 注入
+- [x] 懒猫部署 MCP 测试（有/无 X-HC-User-ID、目录作用域、任务轮询）
+- [x] go.mod：`go mod tidy`（go-sdk 移为 direct require）
+- [x] 设计文档修正（list_directory path 可选、search_songs 字段、重复歌曲跳过、Dockerfile 注入已确认）
+
 ---
 
 ## 一、当前已完成（Merged）
