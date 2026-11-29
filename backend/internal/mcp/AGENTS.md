@@ -10,6 +10,7 @@
 - 懒猫部署：`usernameFor` 先读 `cfg.LazyCatUsername`（开发机兜底），没有再读 `X-HC-User-ID`（ingress 注入）；路径约束与 `fsutil` 严格前缀匹配一致（远程挂载 + USB + 文档目录三个根）
 - 写操作打 `DestructiveHint: boolp(true)`；幂等写打 `IdempotentHint: true`；读打 `ReadOnlyHint: true`
 - `internal/mcp.Version` 默认 `"dev"`；发布构建经 `--build-arg VERSION=<tag>`（Dockerfile 转 `-ldflags -X ...Version=`）注入
+- `/mcp` 为懒猫网关 `public_path`（无需登录）；未登录请求网关会清空 `X-HC-User-ID` → fs/目录/任务工具返回「无法识别当前用户，拒绝访问文件系统」（与 REST 一致）
 - `MCP_ENABLED=false` 跳过挂载；`MCP_API_KEY` 设置时要求 `Authorization: Bearer <key>`（`subtle.ConstantTimeCompare` 常量时间比较），空则不启用认证；Bearer 失败返回 401 + JSON 错误体
 - 总览：tools 输出**领域数据本身**（不包 `{code,message,data}`）；列表 `{items,total}`，`list_playlists` 附 `window_threshold`（取 `PlaylistWindowThreshold`，默认 36，**不是** `MaxPlaylistsPerIdentity`）
 
@@ -42,5 +43,6 @@
 ## 验证入口
 
 - 本地：`go test ./internal/mcp/`（成功/错误路径 + 懒猫有/无 `X-HC-User-ID`）
+- 线上：未认证请求直接 `POST /mcp` 应 200（无需登录）；未登录 fs/目录/任务工具应返回「无法识别当前用户」错误（不泄露路径）
 - 构建后：二进制内嵌版本号（`-X` 注入）→ `POST /mcp` 的 `initialize` 应返回 `serverInfo.version` 等于注入值；`GET /mcp` 返回 405（stateless）
 - PR 合并前：同步 `docs/mcp-design.md` 的工具/配置/测试计划（它是本文件的源头）

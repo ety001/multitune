@@ -118,7 +118,8 @@ multitune/
   （Dockerfile 将其转为 `-ldflags "-X ...Version=${VERSION}"`；等价本地方式：`go build -ldflags "-X github.com/ety001/multitune/internal/mcp.Version=0.0.10" ./cmd/server`）
   注入的版本会作为 `serverInfo.version` 暴露给 MCP 客户端；未注入时保持 `dev`。版本号由发布流程决定，不在代码中臆造。
 - **错误语义**：业务错误返回 `isError: true` + 中文消息；内部错误（DB/文件系统异常）记 `slog.Error` 后返回「内部错误」。未授权路径（懒猫环境越权）返回「无权限访问该路径」。
-- **用户上下文**：懒猫部署下复用 `X-HC-User-ID`（ingress 注入），开发机可用 `LAZYCAT_USERNAME` 兜底；fs/目录/任务工具按该用户做路径白名单校验。
+- **用户上下文**：懒猫部署下复用 `X-HC-User-ID`（ingress 注入；已登录请求由 gateway 透传，未登录请求会被 ingress 清空 header），开发机可用 `LAZYCAT_USERNAME` 兜底；fs/目录/任务工具按该用户做路径白名单校验。
+- **公开访问与权限一致性**：懒猫网关对 `/mcp` 关闭登录拦截（`public_path: [/mcp]`，其余 `/` 接口仍需登录）。未登录请求（无 `X-HC-User-ID`）下 fs/目录/任务工具返回「无法识别当前用户，拒绝访问文件系统」，不暴露文件路径；已登录请求按当前用户作用域（远程挂载/USB/文档目录三根），与网页文件浏览器完全一致。身份/歌单/歌曲等维护类工具为共享数据，公开访问无差异。
 - **只读与只写约束**：写操作工具在 description 中标注（如删除会删身份及其全部歌单/状态，不可恢复）；工具声明 `readOnlyHint`/`destructiveHint` 供客户端识别。
 
 ## 文档

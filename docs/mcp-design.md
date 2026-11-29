@@ -223,6 +223,13 @@ list_playlists(pid) → get_playlist(pid) → create_scan_job(paths, pid) → ge
 - 应用**本身无鉴权**（README 明确：家庭/私有网络定位，懒猫微服网关或外部代理是访问控制的责任方）；
 - MCP 端点 `/mcp` **接受相同的访问控制姿态**，不额外引入账号体系。
 
+### 7.1.1 网关公共路径（public_path）
+
+- 懒猫网关对 `/mcp` 关闭登录拦截（`application.public_path: [/mcp]`），其余 `/` 接口（UI/API）仍需登录；
+- 已登录请求网关透传 `X-HC-User-ID`（此时 fs/目录/任务工具按该用户做标准作用域校验）；
+- 未登录请求网关清空 `X-HC-User-ID` → fs/目录/任务工具返回「无法识别当前用户，拒绝访问文件系统」，不泄露文件路径；
+- 身份/歌单/歌曲等维护类工具为共享数据（单租户运行），公开访问无权限差异。
+
 ### 7.2 可选 Bearer Token（`MCP_API_KEY`）
 
 - 环境变量 `MCP_API_KEY`，**默认空 = 不启用认证**（与当前无鉴权行为一致，仅懒猫内网内的 AI agent 可访问）；
