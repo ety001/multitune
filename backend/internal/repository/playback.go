@@ -130,17 +130,19 @@ func (r *PlaybackRepo) SaveWithProgress(identityID string, playlistID, songID *s
 		return nil, fmt.Errorf("保存单曲进度失败: %w", err)
 	}
 
-	// 同步歌单记忆点（从合并后的最终状态派生，仅当 playlist_id 非空）
+	// 同步歌单记忆点（从合并后的最终状态派生，仅当 playlist_id 非空；
+	// mode 仅在本次显式传入时覆盖，未传入则沿用该歌单已存的记忆模式）
 	_, err = tx.Exec(`
-		INSERT INTO playlist_states (playlist_id, song_id, position, updated_at)
-		SELECT playlist_id, song_id, position, ?
+		INSERT INTO playlist_states (playlist_id, song_id, position, mode, updated_at)
+		SELECT playlist_id, song_id, position, mode, ?
 		FROM playback_states
 		WHERE identity_id = ? AND playlist_id IS NOT NULL
 		ON CONFLICT(playlist_id) DO UPDATE SET
 			song_id = excluded.song_id,
 			position = excluded.position,
+			mode = CASE WHEN ? THEN excluded.mode ELSE playlist_states.mode END,
 			updated_at = excluded.updated_at
-	`, now, identityID)
+	`, now, identityID, mode != nil)
 	if err != nil {
 		return nil, fmt.Errorf("保存歌单记忆点失败: %w", err)
 	}
@@ -155,12 +157,12 @@ func (r *PlaybackRepo) SaveWithProgress(identityID string, playlistID, songID *s
 // GetPlaylistState 获取歌单播放记忆点
 func (r *PlaybackRepo) GetPlaylistState(playlistID string) (*model.PlaylistState, error) {
 	var p model.PlaylistState
-	var songID sql.NullString
+	var songID, mode sql.NullString
 	err := r.db.QueryRow(`
-		SELECT playlist_id, song_id, position, updated_at
+		SELECT playlist_id, song_id, position, mode, updated_at
 		FROM playlist_states
 		WHERE playlist_id = ?
-	`, playlistID).Scan(&p.PlaylistID, &songID, &p.Position, &p.UpdatedAt)
+	`, playlistID).Scan(&p.PlaylistID, &songID, &p.Position, &mode, &p.UpdatedAt)
 	if err != nil {
 		if errors.Is(err, sql.ErrNoRows) {
 			return nil, nil
@@ -168,6 +170,7 @@ func (r *PlaybackRepo) GetPlaylistState(playlistID string) (*model.PlaylistState
 		return nil, fmt.Errorf("查询歌单记忆点失败: %w", err)
 	}
 	p.SongID = songID.String
+	p.Mode = mode.String
 	return &p, nil
 }
 

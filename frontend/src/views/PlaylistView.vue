@@ -443,6 +443,9 @@ a {
   max-width: calc(100% - 32px);
   display: flex;
   flex-direction: column;
+  background: #0f172a;
+  border: 1px solid rgba(148, 163, 184, 0.2);
+  border-radius: 16px;
 }
 .modal-header {
   display: flex;

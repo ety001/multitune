@@ -142,7 +142,7 @@ func(r *http.Request) *mcp.Server {
 | R5 | `search_songs` | 按关键词搜索歌曲（title/artist/album），空 q 列出全部 | `q` 可选；`source` 可选；`limit`(默认20，最大200) 可选；`offset` 可选 | `GET /api/songs` / `GET /api/fs/search` |
 | R6 | `get_song` | 单曲详情（标题/艺术家/专辑/时长/路径） | `song_id` 必填 | `GET /api/songs/:id` |
 | R7 | `get_playback_state` | 某身份当前播放状态（歌单/歌曲/位置/模式） | `identity_id` 必填 | `GET /api/playback/:identityId` |
-| R8 | `get_playlist_progress` | 某歌单播放记忆点（上次播放到哪首、几秒） | `playlist_id` 必填 | `GET /api/playlists/:id/progress` |
+| R8 | `get_playlist_progress` | 某歌单播放记忆点（上次播放到哪首、几秒、模式） | `playlist_id` 必填 | `GET /api/playlists/:id/progress` |
 | R9 | `list_storage_sources` | 列出存储源（懒猫部署下为当前用户可访问目录） | 无 | `GET /api/fs/sources` |
 | R10 | `list_directory` | 列出目录内容 | `path` 可选（默认列出根目录/当前用户远程挂载目录） | `GET /api/fs/list` |
 | R11 | `get_scan_job` | 查询单个扫描任务的状态（pending→counting→scanning→done/error） | `job_id` 必填 | `GET /api/scan/jobs/:id` |
@@ -229,6 +229,13 @@ list_playlists(pid) → get_playlist(pid) → create_scan_job(paths, pid) → ge
 - 已登录请求网关透传 `X-HC-User-ID`（此时 fs/目录/任务工具按该用户做标准作用域校验）；
 - 未登录请求网关清空 `X-HC-User-ID` → fs/目录/任务工具返回「无法识别当前用户，拒绝访问文件系统」，不泄露文件路径；
 - 身份/歌单/歌曲等维护类工具为共享数据（单租户运行），公开访问无权限差异。
+
+### 7.1.2 MCP provider 注册（官方 Skill/MCP 规范）
+
+- 本应用通过 `lzc-build.yml` 的 `resource_exports` 声明 MCP provider（`resources/mcp-providers/multitune/mcp.yml`，`endpoint: /mcp`）与 Skill（`resources/skills/multitune/SKILL.md`）；
+- AI agent（如小龙猫）通过系统内置 `lazycat-local-resource` skill 发现本应用的 MCP provider，按 `.lzcx` 应用间访问规则连接 `http://app.<pkg-id>.lzcx/mcp`（`app.ink.akawa.ety001.multitune.lzcx`）。此内部入口由网关注入身份（`X-HC-User-ID`），fs/目录/任务工具直接可用；
+- `public_path: [/mcp]` 只保证外部域名直连不被登录拦截（避免 302 跳登录页），**不注入身份**——外部直连未登录时 fs/目录/任务工具仍会返回「无法识别当前用户」；
+- 外部直连请求由网关鉴权失败时，同样清空 `X-HC-User-ID`；同源调用内部入口才会带身份。
 
 ### 7.2 可选 Bearer Token（`MCP_API_KEY`）
 
