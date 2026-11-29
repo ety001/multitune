@@ -11,6 +11,10 @@
 - **版本号由用户决定**：agent 不得自行升级或猜测版本号（含 `package.yml` 的 `version`、git tag、GitHub Release）。发布流程中需要版本号时，先向用户询问确认；仅当用户明确给出版本号后才可写入与发布。GitHub Release 标题使用 tag 同名格式（如 `v0.0.5`），不用「MultiTune 0.0.5」之类的展示名。
 - **`package.yml` 的 `version` 字段仅在实机部署测试时修改**：git tag / CHANGELOG / GitHub Release 更新不自动同步 `package.yml`；仅当用户完成实机部署测试时，才由用户给出版本号后写入 `package.yml`。
 
+## MCP 接口
+
+`/mcp`（Streamable HTTP）的实现与约定见 `backend/internal/mcp/AGENTS.md`；设计依据见 `docs/mcp-design.md`。
+
 ## 后端编码规范（审计强制要求）
 
 以下规则在每个 PR 中必须遵守，审计会逐条检查。违反任何一条都会被打回。
