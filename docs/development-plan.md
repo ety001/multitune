@@ -38,6 +38,12 @@
 - [x] go.mod：`go mod tidy`（go-sdk 移为 direct require）
 - [x] 设计文档修正（list_directory path 可选、search_songs 字段、重复歌曲跳过、Dockerfile 注入已确认）
 
+### v0.0.11 复审修复（PR #34 再次审计，2026-11-29）
+
+- [x] `list_playlists`: window_threshold 语义对齐 REST（PlaylistWindowThreshold 默认 36，此前誤用 MaxPlaylistsPerIdentity=50）
+- [x] Bearer 令牌比较改用常量时间比较
+- [x] 新增 TestMCP_ListPlaylists_WindowThreshold
+
 ---
 
 ## 一、当前已完成（Merged）
